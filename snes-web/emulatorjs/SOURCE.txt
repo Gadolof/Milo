@@ -1,0 +1,2 @@
+EmulatorJS 4.2.3 - https://github.com/EmulatorJS/EmulatorJS (tag v4.2.3), licence GPL-3.0 (voir LICENSE).
+Coeur snes9x : paquet npm @emulatorjs/core-snes9x 4.2.3.

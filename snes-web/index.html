@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNES Web — émulateur Super Nintendo</title>
+<meta name="description" content="Émulateur Super Nintendo dans le navigateur, basé sur EmulatorJS et snes9x.">
+<link rel="stylesheet" href="app/style.css">
+<script type="module" src="app/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#reglages">Aller aux réglages</a>
+
+<header class="topbar">
+  <h1 class="brand">
+    <span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    SNES Web
+  </h1>
+  <p class="status" id="status" role="status" aria-live="polite">Choisis un jeu pour commencer.</p>
+</header>
+
+<main class="layout">
+  <section class="screen" aria-labelledby="titre-ecran">
+    <h2 id="titre-ecran" class="visually-hidden">Écran de jeu</h2>
+    <div class="stage" id="stage" data-aspect="4:3">
+      <div class="placeholder" id="placeholder">
+        <p class="placeholder-title">Aucune cartouche insérée</p>
+        <p>Glisse un fichier <strong>.sfc</strong>, <strong>.smc</strong> ou <strong>.zip</strong> ici,
+          ou choisis un jeu dans ta ludothèque.</p>
+        <button type="button" class="btn btn-primary" data-action="open-file">Ouvrir une ROM…</button>
+      </div>
+      <div class="drop-hint" aria-hidden="true">Dépose ta ROM pour lancer le jeu</div>
+    </div>
+
+    <div class="cartridge" id="cartridge" hidden>
+      <div class="cartridge-info">
+        <p class="cartridge-title" id="cart-title"></p>
+        <p class="cartridge-meta" id="cart-meta"></p>
+      </div>
+      <div class="cartridge-actions">
+        <button type="button" class="btn" data-action="fullscreen">Plein écran</button>
+        <button type="button" class="btn" data-action="eject">Éjecter</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="reglages" aria-label="Réglages" tabindex="-1">
+
+    <section class="card" aria-labelledby="h-ludo">
+      <h2 id="h-ludo">Ludothèque</h2>
+      <div class="row">
+        <button type="button" class="btn btn-primary" data-action="open-file">Ouvrir une ROM…</button>
+        <button type="button" class="btn" data-action="refresh-library">Actualiser</button>
+      </div>
+      <input type="file" id="file-input" class="visually-hidden" tabindex="-1" aria-hidden="true"
+             accept=".sfc,.smc,.swc,.fig,.zip,.7z">
+      <div class="library-tools" id="library-tools" hidden>
+        <label class="field">
+          <span>Rechercher</span>
+          <input type="search" id="library-search" autocomplete="off">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="library-superfx">
+          <span>Seulement les jeux Super FX</span>
+        </label>
+      </div>
+      <ul class="library" id="library" aria-label="Jeux du dossier roms"></ul>
+      <p class="hint" id="library-empty">Pose tes fichiers de jeu dans le dossier <code>roms</code>
+        du projet, puis clique sur « Actualiser ».</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-affichage">
+      <h2 id="h-affichage">Affichage</h2>
+      <fieldset class="segmented">
+        <legend>Format de l'image</legend>
+        <label><input type="radio" name="aspect" value="4:3" checked><span>4/3<small>TV d'origine</small></span></label>
+        <label><input type="radio" name="aspect" value="8:7"><span>8/7<small>Pixels carrés</small></span></label>
+        <label><input type="radio" name="aspect" value="16:9"><span>16/9<small>Écran large</small></span></label>
+      </fieldset>
+      <p class="hint">Le 16/9 étire l'image de la console (conçue en 4/3) pour remplir un écran large.
+        Le changement est immédiat, même en cours de partie.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-superfx">
+      <h2 id="h-superfx">Puce Super FX</h2>
+      <p class="chip-state" id="chip-state">Aucun jeu en cours.</p>
+      <label class="field">
+        <span>Vitesse de la puce Super FX</span>
+        <select id="superfx-speed" aria-describedby="superfx-hint">
+          <option value="100%">100 % — d'origine</option>
+          <option value="150%">150 %</option>
+          <option value="200%">200 % — plus fluide</option>
+          <option value="250%">250 %</option>
+          <option value="300%">300 %</option>
+          <option value="400%">400 %</option>
+          <option value="500%">500 % — maximum</option>
+        </select>
+      </label>
+      <p class="hint" id="superfx-hint">Star Fox, Stunt Race FX, Yoshi's Island, Doom, Vortex…
+        tournent nativement. Accélérer la puce rend la 3D nettement plus fluide ;
+        reviens à 100 % si un jeu se comporte bizarrement.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-saves">
+      <h2 id="h-saves">Sauvegardes</h2>
+
+      <h3>Sauvegarde de la cartouche</h3>
+      <p class="hint">Les sauvegardes faites dans le jeu (pile de la cartouche) sont gardées
+        automatiquement dans ce navigateur.</p>
+      <div class="row">
+        <button type="button" class="btn" data-action="export-sram" data-needs-game disabled>Exporter (.srm)</button>
+        <button type="button" class="btn" data-action="import-sram" data-needs-game disabled>Importer…</button>
+      </div>
+      <input type="file" id="sram-input" class="visually-hidden" tabindex="-1" aria-hidden="true" accept=".srm,.sav">
+
+      <h3 id="h-slots">États de jeu <span class="kbd-hint">F2 sauvegarder · F4 charger</span></h3>
+      <div class="slots" id="slots" role="radiogroup" aria-labelledby="h-slots"></div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" data-action="save-slot" data-needs-game disabled>Sauvegarder</button>
+        <button type="button" class="btn" data-action="load-slot" data-needs-game disabled>Charger</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-small" data-action="export-slot" disabled>Exporter</button>
+        <button type="button" class="btn btn-small" data-action="import-slot" data-needs-game disabled>Importer…</button>
+        <button type="button" class="btn btn-small btn-danger" data-action="delete-slot" disabled>Supprimer</button>
+      </div>
+      <input type="file" id="state-input" class="visually-hidden" tabindex="-1" aria-hidden="true" accept=".state">
+    </section>
+
+    <section class="card" aria-labelledby="h-commandes">
+      <h2 id="h-commandes">Commandes</h2>
+      <details>
+        <summary>Clavier et manette</summary>
+        <table class="keys">
+          <caption class="visually-hidden">Touches du clavier par bouton de la manette SNES</caption>
+          <thead><tr><th scope="col">Manette SNES</th><th scope="col">Clavier</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Croix directionnelle</th><td>Flèches</td></tr>
+            <tr><th scope="row">A</th><td><kbd>Z</kbd></td></tr>
+            <tr><th scope="row">B</th><td><kbd>X</kbd></td></tr>
+            <tr><th scope="row">X</th><td><kbd>A</kbd></td></tr>
+            <tr><th scope="row">Y</th><td><kbd>S</kbd></td></tr>
+            <tr><th scope="row">L / R</th><td><kbd>Q</kbd> / <kbd>E</kbd></td></tr>
+            <tr><th scope="row">Start / Select</th><td><kbd>Entrée</kbd> / <kbd>V</kbd></td></tr>
+            <tr><th scope="row">Sauvegarde / chargement rapide</th><td><kbd>F2</kbd> / <kbd>F4</kbd></td></tr>
+          </tbody>
+        </table>
+        <p class="hint">Une manette USB ou Bluetooth est reconnue automatiquement. Les touches se
+          changent dans le menu « Contrôles » de la barre de l'émulateur.</p>
+      </details>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

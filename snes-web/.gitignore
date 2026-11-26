@@ -1,0 +1,6 @@
+# Ne jamais publier de jeux : seul le mode d'emploi du dossier roms est suivi.
+roms/*
+!roms/LISEZ-MOI.txt
+
+# Le zip portable est publié exprès (le .gitignore de Milo ignore les dossiers dist/).
+!dist/

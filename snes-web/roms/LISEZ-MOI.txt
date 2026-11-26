@@ -1,0 +1,8 @@
+Pose ici tes fichiers de jeux Super Nintendo :
+.sfc, .smc, .swc, .fig, .zip ou .7z
+
+Ils apparaissent dans la "Ludothèque" de SNES Web (bouton "Actualiser").
+Les jeux Super FX (Star Fox, Stunt Race FX, Yoshi's Island, Doom...) sont
+détectés automatiquement et marqués d'un badge "Super FX".
+
+N'utilise que des copies de jeux que tu possèdes.

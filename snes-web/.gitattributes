@@ -1,0 +1,4 @@
+*.data binary
+*.wasm binary
+*.zip binary
+*.7z binary
